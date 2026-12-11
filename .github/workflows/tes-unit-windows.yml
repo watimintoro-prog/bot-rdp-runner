@@ -1,0 +1,17 @@
+name: Tes Unit Windows
+on:
+  workflow_dispatch:
+jobs:
+  tes-unit:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps
+        run: py -3.12 -m pip install camoufox[geoip] httpx quickjs tzdata
+      - name: Unit tests perbaikan 12 + terkait
+        working-directory: bot
+        run: py -3.12 -m unittest tests.test_perbaikan12 tests.test_stage12_r3 tests.test_stage8b_fixes tests.test_yt_v9 tests.test_stuck_heartbeat -v
