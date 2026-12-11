@@ -340,8 +340,12 @@ class HarnessZeroStreakTest(unittest.TestCase):
         self.assertFalse(st.fetch_fail_should_retry(3))
 
     def test_run_slot_wires_zero_rotation(self):
-        text = (ROOT / "uji-pc-ron" / "staged"
-                / "staged_test.py").read_text(encoding="utf-8")
+        # VM: uji-pc-ron/staged/staged_test.py; repo publik:
+        # bot/staged_test.py (sebelah tests/).
+        cand = [ROOT / "uji-pc-ron" / "staged" / "staged_test.py",
+                ROOT / "staged_test.py"]
+        path = next((p for p in cand if p.exists()), cand[0])
+        text = path.read_text(encoding="utf-8")
         self.assertIn("2 sesi nol-pendaratan beruntun", text)
         self.assertIn("2 loop nol-pendaratan beruntun", text)
         self.assertIn("zero_session_streak", text)
