@@ -276,7 +276,10 @@ class EscalateV4Test(unittest.TestCase):
             "def _recover_stuck_page", 1)[0]
         self.assertIn("diagnosis:", wd)
         self.assertIn("_escalate_stuck(driver, stage=1", wd)
-        self.assertIn("ESCALATE_STAGE_S", wd)
+        # Perbaikan 12 browser: jeda tahap kini per-tahap lewat
+        # _escalation_wait (90/150 dtk), bukan satu ESCALATE_STAGE_S.
+        self.assertIn("_escalation_wait(stage)", wd)
+        self.assertIn("SIG_HANG_GRACE_S", wd)
         self.assertNotIn("driver.page.close()", wd)
 
 
