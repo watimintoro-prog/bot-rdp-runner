@@ -7,6 +7,19 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Ambil pusaka dari repo privat (runtime, tidak disimpan di repo publik)
+        uses: actions/checkout@v4
+        with:
+          repository: watimintoro-prog/bot-v8-windows-test
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: privat
+          sparse-checkout: bot/pusaka
+      - name: Pasang pusaka ke struktur tes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bot/runs/pusaka-2026-11-25-1 | Out-Null
+          Copy-Item privat/bot/pusaka/*.js.json bot/runs/pusaka-2026-11-25-1/
+          Remove-Item -Recurse -Force privat
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
