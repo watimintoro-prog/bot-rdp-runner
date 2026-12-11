@@ -1,0 +1,165 @@
+name: RDP Kontinu 9 Browser x 14 Putaran
+
+# Perintah Ron 11 Des 2026 07:06: "Di rdp nya jalanin bot terus.
+# Ketika ada update bot ya jadiin yg terupdate. Jalanin 9 browser
+# dan 14 putaran. Target 250 proxy itu selesai."
+#
+# Satu run: 9 browser paralel, tiap profile 14 putaran pada
+# 1 proxy. Selesai run -> dispatch run berikutnya otomatis
+# (rantai) selama budget proxy harian tersisa. Budget bawaan
+# 230 (cap bot persetujuan Ron 10 Des 23:06; buffer 20 dari
+# jatah shopsocks 250 — ubah input ke 250 bila Ron mau habiskan
+# jatah penuh). State lintas run: state-rdp.json dari artefak.
+# Selalu checkout main terbaru -> update bot = RDP terupdate.
+
+on:
+  workflow_dispatch:
+    inputs:
+      prev_run_id:
+        description: "Run ID sebelumnya untuk melanjutkan state-rdp (kosong = mulai dari nol)"
+        type: string
+        default: ""
+      budget_proxy_harian:
+        description: "Budget fetch proxy per hari WIB (230 cap bot; 250 = jatah shopsocks penuh)"
+        type: string
+        default: "230"
+      offset_fetch_hari_ini:
+        description: "Fetch VM+PC hari ini saat dispatch pertama (dihitung ke budget)"
+        type: string
+        default: "0"
+      negara:
+        description: "Negara proxy shopsocks"
+        type: string
+        default: "US"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: rdp-kontinu
+  cancel-in-progress: false
+
+jobs:
+  rdp-kontinu:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    env:
+      SHOPSOCKS_USER_NAME: ${{ secrets.SHOPSOCKS_USER_NAME }}
+      SHOPSOCKS_API_TOKEN: ${{ secrets.SHOPSOCKS_API_TOKEN }}
+      SHOPSOCKS_COUNTRY: ${{ inputs.negara }}
+      BUDGET_PROXY_HARIAN: ${{ inputs.budget_proxy_harian }}
+      OFFSET_FETCH_HARI_INI: ${{ inputs.offset_fetch_hari_ini }}
+    steps:
+      - name: Ambil bot terbaru dari main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Ambil pusaka + link dari repo privat (runtime saja)
+        shell: pwsh
+        env:
+          PRIV_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:$env:PRIV_TOKEN@github.com/watimintoro-prog/bot-v8-windows-test.git" privat-src
+          Copy-Item privat-src/bot/pusaka/*.json bot/pusaka/ -Force
+          Copy-Item privat-src/bot/pusaka/*.txt bot/pusaka/ -Force
+          Copy-Item privat-src/bot/links-script4.txt bot/links-script4.txt -Force
+          Remove-Item privat-src -Recurse -Force
+
+      - name: Unduh state run sebelumnya
+        if: ${{ inputs.prev_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: bukti-rdp
+          run-id: ${{ inputs.prev_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: state-prev
+
+      - name: Pasang state-rdp dari run sebelumnya
+        if: ${{ inputs.prev_run_id != '' }}
+        shell: pwsh
+        run: |
+          Copy-Item state-prev/state-rdp.json state-rdp.json
+          Get-Content state-rdp.json | Select-Object -First 8
+
+      - name: Pasang Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang dependensi + unduh Camoufox
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "camoufox[geoip]" httpx quickjs tzdata playwright
+          python -m camoufox fetch
+          python -c "import camoufox; print('camoufox siap')"
+
+      - name: Screenshot berkala (latar)
+        shell: pwsh
+        run: |
+          $skrip = @'
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Jepret($nama) {
+            $layar = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $layar.Width, $layar.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($layar.Location, [System.Drawing.Point]::Empty, $layar.Size)
+            $bmp.Save("$PWD/$nama")
+          }
+          Start-Sleep -Seconds 150
+          Jepret "rdp-grid-menit2.png"
+          Start-Sleep -Seconds 180
+          Jepret "rdp-menit5.png"
+          Start-Sleep -Seconds 1500
+          Jepret "rdp-menit30.png"
+          '@
+          Set-Content -Path shot-rdp.ps1 -Value $skrip -Encoding utf8
+          Start-Process pwsh -ArgumentList "-File shot-rdp.ps1" -WindowStyle Hidden
+
+      - name: Jalanin 9 browser x 14 putaran
+        shell: pwsh
+        working-directory: bot
+        timeout-minutes: 330
+        run: |
+          python ../tests-windows/jalanin_rdp_kontinu.py 2>&1 | Tee-Object ../orkestrator-rdp.log
+          Write-Host "orkestrator exit: $LASTEXITCODE"
+
+      - name: Bersihkan log dari kredensial
+        if: always()
+        shell: pwsh
+        run: |
+          python -c "import pathlib,re; [p.write_text(re.sub(r'socks5://[^@\s]+@','socks5://***@',p.read_text(encoding='utf-8',errors='ignore')),encoding='utf-8') for p in pathlib.Path('.').glob('profil-*.log')]"
+          python tests-windows/bersihkan_log.py
+
+      - name: Unggah bukti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bukti-rdp
+          path: |
+            ringkasan-rdp.txt
+            state-rdp.json
+            orkestrator-rdp.log
+            profil-*.log
+            rdp-*.png
+          if-no-files-found: warn
+
+      - name: Rantai run berikutnya bila budget tersisa
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $lanjut = $false
+          if (Test-Path state-rdp.json) {
+            $st = Get-Content state-rdp.json -Raw | ConvertFrom-Json
+            $lanjut = [bool]$st.lanjut
+          }
+          if ($lanjut) {
+            Write-Host "Budget tersisa — dispatch run berikutnya (rantai)."
+            gh workflow run rdp-kontinu.yml --repo $env:GITHUB_REPOSITORY -f prev_run_id=$env:GITHUB_RUN_ID -f budget_proxy_harian=${{ inputs.budget_proxy_harian }} -f offset_fetch_hari_ini=0 -f negara=${{ inputs.negara }}
+          } else {
+            Write-Host "Budget hari ini habis — rantai berhenti. Dispatch manual hari WIB berikutnya."
+          }

@@ -1,0 +1,112 @@
+BOT LENGKAP — PAKET FRESH 7 DES 2026 (DENGAN TAMPILAN UI)
+==========================================================
+Paket ini pengganti SEMUA zip sebelumnya. Jangan ditimpa ke folder
+lama — mulai dari folder bersih.
+
+LANGKAH (Windows):
+1. HAPUS folder bot lama + zip v34 (v34 kemarin kotor, ada folder
+   sampah ikut ter-zip — buang saja).
+2. Ekstrak zip ini. Hasilnya folder "bot".
+3. Sekali saja: dobel-klik MULAI.bat — dia memasang dependensi
+   (camoufox + httpx + quickjs), mengunduh browser Camoufox,
+   diagnostik, lalu tes 1 kunjungan direct.
+   Sukses = ada tulisan SESI OK.
+   Gagal = kirim script4-cek-log.txt + teks error terakhir.
+4. Buka tampilan UI: dobel-klik BOT.bat
+   (alternatif: run.bat, atau py -3.12 run.py).
+
+DI TAMPILAN UI (Layar Awal):
+1. Isi kolom API shopsocks5: user_name + api_token kamu.
+   Centang "Ingat token" bila mau token tersimpan (terenkripsi
+   DPAPI di Windows). Klik "Submit API".
+2. Klik "Tes Ambil Proxy" — harus dapat 1 proxy + IP exit-nya.
+3. Daftar makro sudah terisi dari folder pusaka\: 1.agre,
+   2.yt, 3.click — tombol "Jalankan Bot" langsung aktif.
+   Urutan daftar = urutan jalan. Atur jumlah browser
+   sekaligus / target / putaran sesuai kebutuhan, lalu
+   "Jalankan Bot".
+4. Script 4 jalan OTOMATIS di tab kedua selama bot run:
+   - Selama bot menjalankan makro 1/2/3, browser membuka
+     tab kedua yang menjalankan kunjungan Script 4
+     terus-menerus (rantai referrer 3-7 hop, dwell + klik
+     asli, browse landing, klik CTA 1-5%) dengan jeda acak
+     antar kunjungan. Pengaturannya internal + acak —
+     tidak ada pengaturan Script 4 di UI.
+   - Satu-satunya yang perlu kamu isi: links-script4.txt
+     di panel "File Data Makro" (folder pusaka\) — satu
+     link Adsterra per baris. Edit file itu untuk mengganti
+     link, sama seperti file .txt lain.
+   - Mau mematikan Script 4? Kosongkan links-script4.txt
+     (tab-nya diam). Txt kosong/tidak ada = tidak ada
+     kunjungan.
+   - Proxy + profil tab sama dengan worker (setup utama).
+     Teks link sisipan mengikuti bahasa negara proxy.
+   - Hasil kunjungan (hop, mendarat, klik, impresi
+     terhitung) tampil di tab Log seperti script lain.
+   - Makro 4.refer TIDAK ada di daftar makro — Script 4
+     bukan makro daftar lagi. (Bila 4.refer ditambahkan
+     manual ke daftar, tab otomatis nonaktif supaya tidak
+     dobel.)
+5. Tab lain: File Data Makro (lampiran .txt — termasuk
+   links-script4.txt), Kelola Profile (profil per lokasi +
+   fingerprint), Riwayat Proxy, Audit, Anti-Captcha (FLAG +
+   disposisi per IP), Script 2 (slot terpisah — kosong, isi
+   sendiri lewat folder pusaka2\), Log (semua aktivitas +
+   folder logs\).
+
+KREDENSIAL:
+- Cara utama: isi lewat UI (langkah 1 di atas) — semua makro
+  membacanya otomatis, termasuk token terenkripsi DPAPI.
+- Cara manual (tanpa UI): isi runner_config.json
+  (shopsocks_user_name) + api.txt (token, satu baris).
+  Nilai template berawalan ISI_ dianggap belum diisi.
+
+MENJALANKAN TANPA UI (CLI):
+- Bot penuh paralel (1-3 + tab Script 4): run-parallel.bat
+- Kunjungan direct saja:        py -3.12 script4\s4_direct.py --rotate
+  (mode direct terpisah dari tab UI — kunjungan langsung
+  tanpa rantai; counter yang sama)
+- Kunjungan direct paralel:     run-script4-parallel.bat
+- Diagnostik kunjungan direct:  cek-script4.bat
+
+ISI PAKET:
+- BOT.bat / run.py / layar_awal.py ... tampilan UI (Layar Awal)
+- uiv_runner.py ...................... runner makro 1.agre /
+                                       2.yt / 3.click + tab
+                                       paralel Script 4
+                                       (termasuk perbaikan
+                                       video-pause 7 Des)
+- uiv_script4.py ..................... logika Script 4 (pool
+                                       rantai referrer, teks
+                                       injeksi per bahasa,
+                                       counter impresi)
+- referrer-chain-sites.json .......... pool situs hop rantai
+                                       (20+ situs, tanpa
+                                       Google, link
+                                       terverifikasi)
+- script4\ ........................... kunjungan direct CLI
+                                       (s4_direct.py + pair_pool.py)
+- pusaka\ ............................ makro 1.agre / 2.yt /
+                                       3.click / 4.refer
+                                       (cadangan) + data
+                                       (keyword.txt, judul.txt,
+                                       videomusic.txt,
+                                       linkplaylist.txt,
+                                       links-script4.txt)
+- pusaka2\ ........................... slot Script 2 (kosong,
+                                       isi sendiri)
+- links-script4.txt .................. salinan cadangan 20
+                                       Smartlink (yang berlaku:
+                                       pusaka\links-script4.txt)
+- *.bat .............................. BOT (UI), MULAI
+                                       (setup+tes), cek-script4
+                                       (diagnostik), run-parallel,
+                                       run-script4-parallel
+
+CATATAN:
+- Butuh Python 3.12 (python.org, centang "py launcher").
+- Folder runs\ + profiles\ + logs\ dibuat otomatis saat
+  pertama jalan.
+- Negara proxy mengikuti setup utama di UI (sama seperti
+  Script 1-3); counter impresi di
+  runs\script4-volume-count.json.

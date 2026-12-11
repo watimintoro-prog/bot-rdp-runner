@@ -1,0 +1,606 @@
+{
+ "version": 1,
+ "note": "Pool keyword Tier-1 mahal berbahasa Inggris untuk Script 4 (ronde rantai 5 Des 15:46, perintah Ron: keyword HARUS MAHAL, TIER 1, BAHASA INGGRIS — bukan default nama host 'asiafilm' yang terbukti memicu captcha q=asiafilm). Subset terkurasi deterministik (seed 20261205) dari daftar 100k high-CPM English keywords (youtube-high-cpm-keywords-100k.csv): niche termahal saja (asuransi, legal, mortgage, finance, kredit, investasi, pajak, real estate, pensiun, kesehatan) + filter kata komersial (best/quotes/rates/cost/review/...) + tanpa kata content-farm di mana pun (tutorial/training/certification/careers/explained/tools/software/services/jobs/apps/courses/...). Dipakai: (1) query search di pool rantai (tiap search link di referrer-chain-sites.json memakai keyword dari pool ini); (2) fallback keyword link di links-script4.txt bila field keyword kosong (ganti derive hostname).",
+ "keywords": [
+  {
+   "keyword": "affordable balance transfer cards",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "auto loan rates consultants guide",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "best credit cards agencies review",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "best debt consolidation loans online",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "best mortgage loans providers 2026",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "best personal loans policies",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "best student loan refinancing policies 2026",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "credit card churning providers review",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "credit card utilization ratio benefits comparison",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "credit score improvement quotes 2026",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "secured credit cards rates comparison",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "top 10 credit card offers consultants",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "top 10 credit mix consultants",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "top 10 payday loan alternatives agencies",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "top 10 personal loan rates providers",
+   "niche": "Credit & Loans"
+  },
+  {
+   "keyword": "best weight loss diet consultants 2026",
+   "niche": "Health & Wellness"
+  },
+  {
+   "keyword": "best yoga poses quotes",
+   "niche": "Health & Wellness"
+  },
+  {
+   "keyword": "health goals providers comparison",
+   "niche": "Health & Wellness"
+  },
+  {
+   "keyword": "healthy snacks quotes",
+   "niche": "Health & Wellness"
+  },
+  {
+   "keyword": "weight loss diet coverage 2026",
+   "niche": "Health & Wellness"
+  },
+  {
+   "keyword": "best business insurance rates",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best cheap car insurance for beginners",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best critical illness insurance agencies 2026",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best cyber insurance for small business",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best insurance cancellation online",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best insurance policy types coverage 2026",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best medicare supplement quotes 2026",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best workers comp insurance policies",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "cheap car insurance providers comparison",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "dental insurance companies review",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "home insurance claims coverage tips",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "insurance comparison agencies 2026",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "insurance comparison companies",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "insurance comparison policies",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "insurance coverage 2026 guide",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "insurance coverage plans for small business",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "insurance for gig workers quotes guide",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "insurance for new drivers rates 2026",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "life insurance quotes for couples",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "medicare supplement coverage",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "medicare supplement quotes guide",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "obamacare plans calculator",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "top 10 dental insurance quotes",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "top 10 disability insurance online",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "top 10 health insurance marketplace policies",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "top 10 insurance coverage online",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "top 10 landlord insurance policies",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "top 10 medicaid",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "ultimate disability insurance quotes guide",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "whole life insurance rates review",
+   "niche": "Insurance"
+  },
+  {
+   "keyword": "best commodities trading plans 2026",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "best index fund investing for beginners",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "best international investing benefits 2026",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "cheap dollar cost averaging",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "dollar cost averaging policies for beginners",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "free dollar cost averaging",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "free investing mistakes",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "real estate investing online comparison",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "top 10 emerging markets online",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "top 10 lump sum investing policies",
+   "niche": "Investing"
+  },
+  {
+   "keyword": "attorney consultation coverage",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "best bankruptcy lawyer companies",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "best immigration lawyer agencies",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "best immigration lawyer companies",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "best landlord tenant law agencies",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "best legal podcasts providers",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "best legal precedent plans",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "business lawyer quotes for small business",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "estate planning agencies comparison",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "free family law",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "law firm marketing coverage review",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal aid agencies review",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal contracts providers review",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal forms providers review",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal insurance agencies comparison",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal news companies",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal research quotes tips",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal rights coverage tips",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "legal terminology coverage",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "real estate lawyer providers review",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "top 10 attorney consultation",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "top 10 legal help online",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "top 10 legal podcasts for beginners",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "which corporate law is best",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "workers compensation quotes guide",
+   "niche": "Legal"
+  },
+  {
+   "keyword": "best closing costs coverage 2026",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "best down payment assistance plans",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "best first time buyer programs agencies",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "best jumbo loan for beginners",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "best mortgage broker 2026",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "best mortgage underwriting consultants",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "closing costs rates 2026",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "home buying companies for small business",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "home loan companies comparison",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "mortgage application companies 2026",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "mortgage broker vs bank companies 2026",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "mortgage insurance consultants comparison",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "mortgage lender rates 2026",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "mortgage payoff quotes 2026",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "reverse mortgage rates review",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "top 10 closing costs online",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "top 10 mortgage insurance",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "top 10 mortgage lender coverage",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "which home loan is best",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "which mortgage underwriting is best",
+   "niche": "Mortgage & Housing"
+  },
+  {
+   "keyword": "best frugal living online 2026",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "best money saving tips policies 2026",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "best traditional ira providers 2026",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "budgeting coverage for small business",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "cash envelope system policies review",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "compound interest companies tips",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "debt free journey coverage guide",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "financial independence consultants review",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "money goals benefits review",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "money management companies",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "money saving tips companies review",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "money tracking agencies review",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "personal finance for beginners quotes tips",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "roth ira companies review",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "top 10 401k rates",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "top 10 debt free journey agencies",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "top 10 emergency savings plans",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "top 10 wealth management policies",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "ultimate credit score coverage guide",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "zero based budgeting vs alternatives",
+   "niche": "Personal Finance"
+  },
+  {
+   "keyword": "affordable real estate flipping tips",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "best foreclosure investing consultants 2026",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "best real estate crowdfunding consultants",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "best short term rentals consultants",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "house flipping benefits comparison",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "house hacking policies review",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "real estate lead generation rates",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "real estate photography plans comparison",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "rental property management agencies comparison",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "top 10 real estate partnerships providers",
+   "niche": "Real Estate"
+  },
+  {
+   "keyword": "best retirement savings goals providers 2026",
+   "niche": "Retirement & Wealth"
+  },
+  {
+   "keyword": "family office quotes comparison",
+   "niche": "Retirement & Wealth"
+  },
+  {
+   "keyword": "pension plans quotes tips",
+   "niche": "Retirement & Wealth"
+  },
+  {
+   "keyword": "retirement planning for couples rates guide",
+   "niche": "Retirement & Wealth"
+  },
+  {
+   "keyword": "ultimate trust funds companies guide",
+   "niche": "Retirement & Wealth"
+  },
+  {
+   "keyword": "best tax filing online",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "best tax filing policies 2026",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "h&r block review companies tips",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "roth ira taxes rates for beginners",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "self employed taxes coverage",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "tax filing deadline rates comparison",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "tax free investing companies comparison",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "turbotax review companies tips",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "ultimate crypto taxes rates guide",
+   "niche": "Tax & Accounting"
+  },
+  {
+   "keyword": "ultimate tax audit tips rates guide",
+   "niche": "Tax & Accounting"
+  }
+ ]
+}

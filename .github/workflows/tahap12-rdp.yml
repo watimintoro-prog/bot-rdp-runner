@@ -1,0 +1,151 @@
+name: Tahap 12 RDP 9 Browser Negara Acak
+
+# Perintah Ron 11 Des 2026 20:10-20:12 WIB: tes tahap 12 R3 juga
+# di RDP GitHub, negara diacak, tahap YouTube dipantau; metode
+# RDP gratis repo publik dipilih Ron.
+#
+# Satu run tes: 9 browser (runner 4-core — 12 browser tidak
+# realistis di GitHub; angka volume tetap urusan PC Ron),
+# +-90 menit, negara tier-1 acak per slot (US/GB/DE/AU/CA/NL),
+# antrean launch maks 2 (perbaikan R3), metrik S4 + tahap
+# YouTube per slot. Bukan mode kontinu — rantai kontinu ada di
+# rdp-kontinu.yml dan hanya jalan atas perintah Ron berikutnya.
+#
+# Budget fetch: cap harian 230 lintas VM+PC+RDP. Isi
+# offset_fetch_hari_ini = fetch VM+PC hari ini saat dispatch;
+# budget RDP efektif = min(budget_rdp, 230 - offset).
+
+on:
+  workflow_dispatch:
+    inputs:
+      budget_rdp:
+        description: "Budget fetch proxy untuk run RDP ini"
+        type: string
+        default: "12"
+      offset_fetch_hari_ini:
+        description: "Fetch VM+PC hari ini (dihitung ke cap 230)"
+        type: string
+        default: "215"
+      durasi_menit:
+        description: "Durasi run (menit)"
+        type: string
+        default: "90"
+      seed_acak:
+        description: "Seed acak negara (kosong = dari waktu start)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tahap12-rdp
+  cancel-in-progress: false
+
+jobs:
+  tahap12-rdp:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      SHOPSOCKS_USER_NAME: ${{ secrets.SHOPSOCKS_USER_NAME }}
+      SHOPSOCKS_API_TOKEN: ${{ secrets.SHOPSOCKS_API_TOKEN }}
+      DURASI_MENIT: ${{ inputs.durasi_menit }}
+      SEED_ACAK: ${{ inputs.seed_acak }}
+    steps:
+      - name: Ambil bot dari main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Ambil pusaka + link dari repo privat (runtime saja)
+        shell: pwsh
+        env:
+          PRIV_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:$env:PRIV_TOKEN@github.com/watimintoro-prog/bot-v8-windows-test.git" privat-src
+          Copy-Item privat-src/bot/pusaka/*.json bot/pusaka/ -Force
+          Copy-Item privat-src/bot/pusaka/*.txt bot/pusaka/ -Force
+          Copy-Item privat-src/bot/links-script4.txt bot/links-script4.txt -Force
+          Remove-Item privat-src -Recurse -Force
+          Write-Host "pusaka terpasang runtime (tidak masuk artefak)"
+
+      - name: Pasang Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang dependensi + unduh Camoufox
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "camoufox[geoip]" httpx quickjs tzdata playwright
+          python -m camoufox fetch
+          python -c "import camoufox; print('camoufox siap')"
+
+      - name: Tes unit R3 (gerbang launch, eskalasi v4, retry jembatan)
+        shell: pwsh
+        working-directory: bot
+        run: |
+          python -m unittest tests.test_stage12_r3 -v 2>&1 | Tee-Object ../unit-r3.log
+          Write-Host "unit exit: $LASTEXITCODE"
+
+      - name: Screenshot berkala (latar)
+        shell: pwsh
+        run: |
+          $skrip = @'
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Jepret($nama) {
+            $layar = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $layar.Width, $layar.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($layar.Location, [System.Drawing.Point]::Empty, $layar.Size)
+            $bmp.Save("$PWD/$nama")
+          }
+          Start-Sleep -Seconds 150
+          Jepret "tahap12-grid-menit2.png"
+          Start-Sleep -Seconds 180
+          Jepret "tahap12-menit5.png"
+          Start-Sleep -Seconds 1500
+          Jepret "tahap12-menit30.png"
+          Start-Sleep -Seconds 1800
+          Jepret "tahap12-menit60.png"
+          Start-Sleep -Seconds 1500
+          Jepret "tahap12-menit85.png"
+          '@
+          Set-Content -Path shot-tahap12.ps1 -Value $skrip -Encoding utf8
+          Start-Process pwsh -ArgumentList "-File shot-tahap12.ps1" -WindowStyle Hidden
+
+      - name: Jalanin tahap 12 RDP (9 browser negara acak)
+        shell: pwsh
+        working-directory: bot
+        timeout-minutes: 120
+        env:
+          BUDGET_RDP_INPUT: ${{ inputs.budget_rdp }}
+          OFFSET_FETCH_HARI_INI: ${{ inputs.offset_fetch_hari_ini }}
+        run: |
+          $budget = [Math]::Min([int]$env:BUDGET_RDP_INPUT, 230 - [int]$env:OFFSET_FETCH_HARI_INI)
+          if ($budget -lt 0) { $budget = 0 }
+          $env:BUDGET_FETCH_RDP = "$budget"
+          Write-Host "Budget fetch RDP efektif: $budget (input $env:BUDGET_RDP_INPUT, offset $env:OFFSET_FETCH_HARI_INI, cap 230)"
+          python ../tests-windows/jalanin_tahap12_rdp.py 2>&1 | Tee-Object ../orkestrator-tahap12.log
+          Write-Host "orkestrator exit: $LASTEXITCODE"
+
+      - name: Bersihkan log dari kredensial
+        if: always()
+        shell: pwsh
+        run: |
+          python tests-windows/bersihkan_log.py
+
+      - name: Unggah bukti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bukti-tahap12-rdp
+          path: |
+            summary-tahap12-rdp.json
+            ringkasan-tahap12-rdp.txt
+            orkestrator-tahap12.log
+            unit-r3.log
+            slot-*.log
+            tahap12-*.png
+          if-no-files-found: warn

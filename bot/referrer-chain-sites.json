@@ -1,0 +1,608 @@
+{
+ "note": "Pool rantai Script 4 (Ron 8 Des 00:10): >=20 situs campuran, Google dihapus total (8 Des 00:09), search engine <=25% bobot, link evergreen terverifikasi via proxy US (httpx + browser Camoufox) 8 Des 2026.",
+ "version": 3,
+ "sites": [
+  {
+   "name": "Bing",
+   "host": "bing.com",
+   "kind": "search",
+   "check": "bing.com/search",
+   "weight": 0.6,
+   "weight_hop1": 0.6,
+   "links": [
+    "https://www.bing.com/search?q=top+10+insurance+coverage+online",
+    "https://www.bing.com/search?q=best+bankruptcy+lawyer+companies",
+    "https://www.bing.com/search?q=top+10+closing+costs+online",
+    "https://www.bing.com/search?q=zero+based+budgeting+vs+alternatives",
+    "https://www.bing.com/search?q=affordable+balance+transfer+cards",
+    "https://www.bing.com/search?q=best+international+investing+benefits+2026",
+    "https://www.bing.com/search?q=ultimate+tax+audit+tips+rates+guide",
+    "https://www.bing.com/search?q=top+10+real+estate+partnerships+providers"
+   ]
+  },
+  {
+   "name": "DuckDuckGo",
+   "host": "duckduckgo.com",
+   "kind": "search",
+   "check": "duckduckgo.com",
+   "weight": 0.35,
+   "weight_hop1": 0.35,
+   "links": [
+    "https://duckduckgo.com/?q=life+insurance+quotes+for+couples",
+    "https://duckduckgo.com/?q=legal+rights+coverage+tips",
+    "https://duckduckgo.com/?q=top+10+mortgage+insurance",
+    "https://duckduckgo.com/?q=roth+ira+companies+review",
+    "https://duckduckgo.com/?q=secured+credit+cards+rates+comparison",
+    "https://duckduckgo.com/?q=top+10+lump+sum+investing+policies",
+    "https://duckduckgo.com/?q=h%26r+block+review+companies+tips",
+    "https://duckduckgo.com/?q=best+foreclosure+investing+consultants+2026"
+   ]
+  },
+  {
+   "name": "Yahoo",
+   "host": "yahoo.com",
+   "kind": "search",
+   "check": "yahoo.com",
+   "weight": 0.35,
+   "weight_hop1": 0.35,
+   "links": [
+    "https://www.yahoo.com/news/",
+    "https://www.yahoo.com/sports/",
+    "https://www.yahoo.com/entertainment/",
+    "https://www.yahoo.com/lifestyle/",
+    "https://www.yahoo.com/news/world/",
+    "https://www.yahoo.com/news/politics/",
+    "https://www.yahoo.com/news/science/"
+   ]
+  },
+  {
+   "name": "YouTube",
+   "host": "youtube.com",
+   "kind": "search",
+   "check": "youtube.com/results",
+   "weight": 0.6,
+   "weight_hop1": 0.6,
+   "links": [
+    "https://www.youtube.com/results?search_query=insurance+comparison+policies",
+    "https://www.youtube.com/results?search_query=real+estate+lawyer+providers+review",
+    "https://www.youtube.com/results?search_query=best+mortgage+underwriting+consultants",
+    "https://www.youtube.com/results?search_query=ultimate+credit+score+coverage+guide",
+    "https://www.youtube.com/results?search_query=top+10+personal+loan+rates+providers",
+    "https://www.youtube.com/results?search_query=free+dollar+cost+averaging",
+    "https://www.youtube.com/results?search_query=tax+filing+deadline+rates+comparison",
+    "https://www.youtube.com/feed/trending"
+   ]
+  },
+  {
+   "name": "Wikipedia",
+   "host": "en.wikipedia.org",
+   "kind": "website",
+   "check": "en.wikipedia.org",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://en.wikipedia.org/wiki/Internet",
+    "https://en.wikipedia.org/wiki/Artificial_intelligence",
+    "https://en.wikipedia.org/wiki/World_War_II",
+    "https://en.wikipedia.org/wiki/Science",
+    "https://en.wikipedia.org/wiki/History",
+    "https://en.wikipedia.org/wiki/Geography",
+    "https://en.wikipedia.org/wiki/Technology",
+    "https://en.wikipedia.org/wiki/Space_exploration",
+    "https://en.wikipedia.org/wiki/Climate_change"
+   ]
+  },
+  {
+   "name": "GitHub",
+   "host": "github.com",
+   "kind": "website",
+   "check": "github.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://github.com/trending",
+    "https://github.com/explore",
+    "https://github.com/topics/python",
+    "https://github.com/topics/javascript",
+    "https://github.com/topics/machine-learning",
+    "https://github.com/topics/web-development",
+    "https://github.com/torvalds/linux",
+    "https://github.com/microsoft/vscode"
+   ]
+  },
+  {
+   "name": "CNN",
+   "host": "cnn.com",
+   "kind": "website",
+   "check": "cnn.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.cnn.com/business",
+    "https://www.cnn.com/health",
+    "https://www.cnn.com/travel",
+    "https://www.cnn.com/style",
+    "https://www.cnn.com/science",
+    "https://www.cnn.com/world",
+    "https://www.cnn.com/entertainment",
+    "https://www.cnn.com/sport",
+    "https://www.cnn.com/politics",
+    "https://www.cnn.com/us"
+   ]
+  },
+  {
+   "name": "TechCrunch",
+   "host": "techcrunch.com",
+   "kind": "website",
+   "check": "techcrunch.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://techcrunch.com/category/startups/",
+    "https://techcrunch.com/category/venture/",
+    "https://techcrunch.com/category/apps/",
+    "https://techcrunch.com/category/gadgets/",
+    "https://techcrunch.com/category/artificial-intelligence/",
+    "https://techcrunch.com/category/fintech/",
+    "https://techcrunch.com/category/security/",
+    "https://techcrunch.com/category/transportation/",
+    "https://techcrunch.com/category/enterprise/",
+    "https://techcrunch.com/category/media-entertainment/"
+   ]
+  },
+  {
+   "name": "The Verge",
+   "host": "theverge.com",
+   "kind": "website",
+   "check": "theverge.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.theverge.com/tech",
+    "https://www.theverge.com/science",
+    "https://www.theverge.com/reviews",
+    "https://www.theverge.com/games",
+    "https://www.theverge.com/entertainment",
+    "https://www.theverge.com/transportation",
+    "https://www.theverge.com/policy",
+    "https://www.theverge.com/ai-artificial-intelligence",
+    "https://www.theverge.com/creators",
+    "https://www.theverge.com/space"
+   ]
+  },
+  {
+   "name": "Wired",
+   "host": "wired.com",
+   "kind": "website",
+   "check": "wired.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.wired.com/category/science/",
+    "https://www.wired.com/category/security/",
+    "https://www.wired.com/category/gear/",
+    "https://www.wired.com/category/business/",
+    "https://www.wired.com/category/culture/",
+    "https://www.wired.com/tag/artificial-intelligence/",
+    "https://www.wired.com/tag/space/",
+    "https://www.wired.com/tag/climate-change/",
+    "https://www.wired.com/tag/health/",
+    "https://www.wired.com/tag/cars/"
+   ]
+  },
+  {
+   "name": "Ars Technica",
+   "host": "arstechnica.com",
+   "kind": "website",
+   "check": "arstechnica.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://arstechnica.com/science/",
+    "https://arstechnica.com/tech-policy/",
+    "https://arstechnica.com/gadgets/",
+    "https://arstechnica.com/space/",
+    "https://arstechnica.com/ai/",
+    "https://arstechnica.com/security/",
+    "https://arstechnica.com/cars/",
+    "https://arstechnica.com/gaming/",
+    "https://arstechnica.com/information-technology/",
+    "https://arstechnica.com/health/"
+   ]
+  },
+  {
+   "name": "Bankrate",
+   "host": "bankrate.com",
+   "kind": "website",
+   "check": "bankrate.com",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.bankrate.com/mortgages/",
+    "https://www.bankrate.com/investing/",
+    "https://www.bankrate.com/credit-cards/",
+    "https://www.bankrate.com/insurance/",
+    "https://www.bankrate.com/loans/",
+    "https://www.bankrate.com/banking/",
+    "https://www.bankrate.com/retirement/",
+    "https://www.bankrate.com/personal-finance/",
+    "https://www.bankrate.com/real-estate/",
+    "https://www.bankrate.com/taxes/"
+   ]
+  },
+  {
+   "name": "Forbes",
+   "host": "forbes.com",
+   "kind": "website",
+   "check": "forbes.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.forbes.com/money/",
+    "https://www.forbes.com/business/",
+    "https://www.forbes.com/technology/",
+    "https://www.forbes.com/innovation/",
+    "https://www.forbes.com/leadership/",
+    "https://www.forbes.com/real-estate/",
+    "https://www.forbes.com/lifestyle/",
+    "https://www.forbes.com/entrepreneurs/",
+    "https://www.forbes.com/investing/"
+   ]
+  },
+  {
+   "name": "WebMD",
+   "host": "webmd.com",
+   "kind": "website",
+   "check": "webmd.com",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.webmd.com/vitamins",
+    "https://www.webmd.com/heart-disease",
+    "https://www.webmd.com/diabetes",
+    "https://www.webmd.com/cancer",
+    "https://www.webmd.com/depression",
+    "https://www.webmd.com/a-to-z-guides",
+    "https://www.webmd.com/diet",
+    "https://www.webmd.com/fitness-exercise",
+    "https://www.webmd.com/cold-and-flu",
+    "https://www.webmd.com/allergies"
+   ]
+  },
+  {
+   "name": "Healthline",
+   "host": "healthline.com",
+   "kind": "website",
+   "check": "healthline.com",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.healthline.com/nutrition",
+    "https://www.healthline.com/health/diabetes",
+    "https://www.healthline.com/health/heart-disease",
+    "https://www.healthline.com/health/depression",
+    "https://www.healthline.com/health/fitness-exercise",
+    "https://www.healthline.com/health/cold-flu",
+    "https://www.healthline.com/health/mental-health",
+    "https://www.healthline.com/nutrition/healthy-eating"
+   ]
+  },
+  {
+   "name": "Mayo Clinic",
+   "host": "mayoclinic.org",
+   "kind": "website",
+   "check": "mayoclinic.org",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.mayoclinic.org/diseases-conditions/diabetes/symptoms-causes/syc-20371444",
+    "https://www.mayoclinic.org/diseases-conditions/high-blood-pressure/symptoms-causes/syc-20373410",
+    "https://www.mayoclinic.org/diseases-conditions/heart-disease/symptoms-causes/syc-20353118",
+    "https://www.mayoclinic.org/diseases-conditions/depression/symptoms-causes/syc-20356007",
+    "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/basics/nutrition-basics/hlv-20049477",
+    "https://www.mayoclinic.org/healthy-lifestyle/fitness/basics/fitness-basics/hlv-20049447",
+    "https://www.mayoclinic.org/diseases-conditions/common-cold/symptoms-causes/syc-20351605",
+    "https://www.mayoclinic.org/diseases-conditions/migraine-headache/symptoms-causes/syc-20360201",
+    "https://www.mayoclinic.org/diseases-conditions/back-pain/symptoms-causes/syc-20369906",
+    "https://www.mayoclinic.org/healthy-lifestyle/stress-management/basics/stress-basics/hlv-20049495"
+   ]
+  },
+  {
+   "name": "Realtor.com",
+   "host": "realtor.com",
+   "kind": "website",
+   "check": "realtor.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.realtor.com/advice/buy/",
+    "https://www.realtor.com/advice/sell/",
+    "https://www.realtor.com/advice/finance/",
+    "https://www.realtor.com/advice/home-improvement/",
+    "https://www.realtor.com/advice/move/",
+    "https://www.realtor.com/advice/rent/",
+    "https://www.realtor.com/news/"
+   ]
+  },
+  {
+   "name": "Lonely Planet",
+   "host": "lonelyplanet.com",
+   "kind": "website",
+   "check": "lonelyplanet.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.lonelyplanet.com/usa",
+    "https://www.lonelyplanet.com/japan",
+    "https://www.lonelyplanet.com/italy",
+    "https://www.lonelyplanet.com/france",
+    "https://www.lonelyplanet.com/australia",
+    "https://www.lonelyplanet.com/canada",
+    "https://www.lonelyplanet.com/germany",
+    "https://www.lonelyplanet.com/spain",
+    "https://www.lonelyplanet.com/thailand"
+   ]
+  },
+  {
+   "name": "ESPN",
+   "host": "espn.com",
+   "kind": "website",
+   "check": "espn.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.espn.com/nba/",
+    "https://www.espn.com/nfl/",
+    "https://www.espn.com/soccer/",
+    "https://www.espn.com/mlb/",
+    "https://www.espn.com/nhl/",
+    "https://www.espn.com/tennis/",
+    "https://www.espn.com/golf/",
+    "https://www.espn.com/boxing/",
+    "https://www.espn.com/racing/",
+    "https://www.espn.com/college-football/"
+   ]
+  },
+  {
+   "name": "ScienceDaily",
+   "host": "sciencedaily.com",
+   "kind": "website",
+   "check": "sciencedaily.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.sciencedaily.com/news/health_medicine/",
+    "https://www.sciencedaily.com/news/earth_climate/",
+    "https://www.sciencedaily.com/news/space_time/",
+    "https://www.sciencedaily.com/news/matter_energy/",
+    "https://www.sciencedaily.com/news/computers_math/",
+    "https://www.sciencedaily.com/news/plants_animals/",
+    "https://www.sciencedaily.com/news/fossils_ruins/",
+    "https://www.sciencedaily.com/news/science_society/",
+    "https://www.sciencedaily.com/news/top/science/",
+    "https://www.sciencedaily.com/news/top/health/"
+   ]
+  },
+  {
+   "name": "Hacker News",
+   "host": "news.ycombinator.com",
+   "kind": "website",
+   "check": "news.ycombinator.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://news.ycombinator.com/news",
+    "https://news.ycombinator.com/newest",
+    "https://news.ycombinator.com/ask",
+    "https://news.ycombinator.com/show",
+    "https://news.ycombinator.com/jobs",
+    "https://news.ycombinator.com/active",
+    "https://news.ycombinator.com/best",
+    "https://news.ycombinator.com/front",
+    "https://news.ycombinator.com/newcomments",
+    "https://news.ycombinator.com/lists"
+   ]
+  },
+  {
+   "name": "Dev.to",
+   "host": "dev.to",
+   "kind": "website",
+   "check": "dev.to",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://dev.to/t/javascript",
+    "https://dev.to/t/python",
+    "https://dev.to/t/webdev",
+    "https://dev.to/t/ai",
+    "https://dev.to/t/react",
+    "https://dev.to/t/typescript",
+    "https://dev.to/t/css",
+    "https://dev.to/t/devops",
+    "https://dev.to/t/programming",
+    "https://dev.to/t/career"
+   ]
+  },
+  {
+   "name": "The Guardian",
+   "host": "theguardian.com",
+   "kind": "website",
+   "check": "theguardian.com",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.theguardian.com/international",
+    "https://www.theguardian.com/world",
+    "https://www.theguardian.com/technology",
+    "https://www.theguardian.com/science",
+    "https://www.theguardian.com/sport",
+    "https://www.theguardian.com/culture",
+    "https://www.theguardian.com/business",
+    "https://www.theguardian.com/environment"
+   ]
+  },
+  {
+   "name": "Stack Overflow",
+   "host": "stackoverflow.com",
+   "kind": "website",
+   "check": "stackoverflow.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://stackoverflow.com/tags",
+    "https://stackoverflow.com/questions/tagged/python",
+    "https://stackoverflow.com/questions/tagged/javascript",
+    "https://stackoverflow.com/questions/tagged/java",
+    "https://stackoverflow.com/questions/tagged/reactjs",
+    "https://stackoverflow.com/questions/tagged/html",
+    "https://stackoverflow.com/questions/tagged/css"
+   ]
+  },
+  {
+   "name": "Medium",
+   "host": "medium.com",
+   "kind": "website",
+   "check": "medium.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://medium.com/tag/technology",
+    "https://medium.com/tag/programming",
+    "https://medium.com/tag/science",
+    "https://medium.com/tag/health",
+    "https://medium.com/tag/business",
+    "https://medium.com/tag/artificial-intelligence",
+    "https://medium.com/tag/startups",
+    "https://medium.com/tag/design"
+   ]
+  },
+  {
+   "name": "Reuters",
+   "host": "reuters.com",
+   "kind": "website",
+   "check": "reuters.com",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.reuters.com/markets/",
+    "https://www.reuters.com/business/",
+    "https://www.reuters.com/world/",
+    "https://www.reuters.com/technology/",
+    "https://www.reuters.com/science/",
+    "https://www.reuters.com/markets/currencies/",
+    "https://www.reuters.com/markets/commodities/",
+    "https://www.reuters.com/business/finance/",
+    "https://www.reuters.com/world/europe/",
+    "https://www.reuters.com/technology/artificial-intelligence/"
+   ]
+  },
+  {
+   "name": "Investopedia",
+   "host": "investopedia.com",
+   "kind": "website",
+   "check": "investopedia.com",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.investopedia.com/terms/s/stock.asp",
+    "https://www.investopedia.com/terms/b/bond.asp",
+    "https://www.investopedia.com/terms/e/etf.asp",
+    "https://www.investopedia.com/terms/m/mortgage.asp",
+    "https://www.investopedia.com/terms/i/inflation.asp",
+    "https://www.investopedia.com/terms/d/dividend.asp",
+    "https://www.investopedia.com/terms/p/portfolio.asp",
+    "https://www.investopedia.com/terms/i/interestrate.asp",
+    "https://www.investopedia.com/terms/c/compoundinterest.asp",
+    "https://www.investopedia.com/terms/r/retirement.asp"
+   ]
+  },
+  {
+   "name": "NerdWallet",
+   "host": "nerdwallet.com",
+   "kind": "website",
+   "check": "nerdwallet.com",
+   "weight": 0.5,
+   "weight_hop1": 0.5,
+   "links": [
+    "https://www.nerdwallet.com/article/finance/how-to-budget",
+    "https://www.nerdwallet.com/mortgages/mortgage-calculator",
+    "https://www.nerdwallet.com/article/investing/how-to-invest-money",
+    "https://www.nerdwallet.com/article/loans/personal-loans",
+    "https://www.nerdwallet.com/article/finance/how-to-save-money",
+    "https://www.nerdwallet.com/mortgages/how-much-house-can-i-afford"
+   ]
+  },
+  {
+   "name": "Kelley Blue Book",
+   "host": "kbb.com",
+   "kind": "website",
+   "check": "kbb.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.kbb.com/car-advice/",
+    "https://www.kbb.com/car-finder/",
+    "https://www.kbb.com/car-insurance/",
+    "https://www.kbb.com/sell-your-car/",
+    "https://www.kbb.com/suv/",
+    "https://www.kbb.com/car-advice/how-to-sell-a-car/",
+    "https://www.kbb.com/car-advice/car-maintenance/",
+    "https://www.kbb.com/car-advice/car-leasing/",
+    "https://www.kbb.com/car-advice/car-loan/"
+   ]
+  },
+  {
+   "name": "IMDb",
+   "host": "imdb.com",
+   "kind": "website",
+   "check": "imdb.com",
+   "weight": 0.45,
+   "weight_hop1": 0.45,
+   "links": [
+    "https://www.imdb.com/chart/top/",
+    "https://www.imdb.com/chart/moviemeter/",
+    "https://www.imdb.com/chart/tvmeter/",
+    "https://www.imdb.com/chart/boxoffice/",
+    "https://www.imdb.com/search/title/?genres=action",
+    "https://www.imdb.com/search/title/?genres=comedy",
+    "https://www.imdb.com/search/title/?genres=drama",
+    "https://www.imdb.com/search/title/?genres=horror",
+    "https://www.imdb.com/search/title/?genres=sci-fi",
+    "https://www.imdb.com/calendar/"
+   ]
+  },
+  {
+   "name": "Rotten Tomatoes",
+   "host": "rottentomatoes.com",
+   "kind": "website",
+   "check": "rottentomatoes.com",
+   "weight": 0.4,
+   "weight_hop1": 0.4,
+   "links": [
+    "https://www.rottentomatoes.com/browse/movies_at_home",
+    "https://www.rottentomatoes.com/browse/movies_in_theaters",
+    "https://www.rottentomatoes.com/browse/tv_series_browse",
+    "https://www.rottentomatoes.com/browse/movies_at_home/genres:action",
+    "https://www.rottentomatoes.com/browse/movies_at_home/genres:comedy",
+    "https://www.rottentomatoes.com/browse/movies_at_home/genres:drama",
+    "https://www.rottentomatoes.com/browse/movies_at_home/genres:horror"
+   ]
+  },
+  {
+   "name": "Phys.org",
+   "host": "phys.org",
+   "kind": "website",
+   "check": "phys.org",
+   "weight": 0.4,
+   "weight_hop1": 0.4,
+   "links": [
+    "https://phys.org/space-news/",
+    "https://phys.org/physics-news/",
+    "https://phys.org/technology-news/",
+    "https://phys.org/earth-news/",
+    "https://phys.org/biology-news/",
+    "https://phys.org/chemistry-news/"
+   ]
+  }
+ ]
+}

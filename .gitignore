@@ -1,0 +1,10 @@
+bot/api.txt
+bot/shopsocks_raw.json
+bot/runner_config.json
+bot/links-script4.txt
+bot/pusaka/*.json
+bot/pusaka/*.txt
+!bot/pusaka/README.txt
+*.log
+__pycache__/
+state-rdp.json
