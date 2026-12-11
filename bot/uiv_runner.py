@@ -145,8 +145,76 @@ RUN_CAP_SECONDS = 90 * 60
 # eskalasi (tab ditutup paksa) menunggu STUCK_ESCALATE_S detik
 # setelah penandaan bila worker terjebak di satu panggilan.
 STUCK_THRESHOLD_S = 240
-STUCK_ESCALATE_S = 60
+# Perbaikan tekanan 12 browser (11 Des 2026 malam, sesudah
+# R3): eskalasi lebih sabar. R3 membunuh sesi terlalu cepat —
+# 26 stuck -> 24 loop gagal "browser tertutup"; panggilan
+# protokol di bawah beban 12 browser sering lepas sendiri
+# 60-180 dtk, tapi v4 memberi tahap 1 hanya 25 dtk sebelum
+# tahap 2 dan 25 dtk lagi sebelum bunuh proses. Sekarang:
+# tahap 1 menunggu 90 dtk (STUCK_ESCALATE_S) sesudah flag,
+# tahap 2 menunggu ESCALATE_STAGE1_WAIT_S, bunuh proses
+# (tahap 3) menunggu ESCALATE_STAGE2_WAIT_S lagi. Hang pada
+# evaluate:sig (panggilan kita sendiri) dapat grace khusus
+# SIG_HANG_GRACE_S tanpa tutup tab — protokol sibuk, bukan
+# halaman mati.
+STUCK_ESCALATE_S = 90
 STUCK_MAX_RECOVERY = 3
+ESCALATE_STAGE1_WAIT_S = 90
+ESCALATE_STAGE2_WAIT_S = 150
+SIG_HANG_GRACE_S = 120
+# Panggilan protokol level window yang di bawah beban sering
+# kembali sendiri dalam 60-180 dtk: beri tambahan jendela
+# sebelum tahap 1 bila diagnosisnya panggilan ini.
+ESCALATE_SLOW_OPS = ("resize", "goto", "evaluate:sig")
+ESCALATE_SLOW_OP_GRACE_S = 60
+
+# --- Tekanan protokol: sampling tanda tangan adaptif -------
+# R3: evaluate:sig menggantung 8x — sampling tiap 4 dtk di
+# 12 browser = 180 evaluate/mnt hanya untuk tanda tangan,
+# ditambah pindai consent tiap 2,5 dtk (puluhan panggilan
+# locator per pindai) dan polling find tiap 0,25 dtk.
+# Interval sig kini adaptif: basis 12 dtk, melambat ke
+# 30/45 dtk saat evaluate sig sendiri lambat (tanda
+# protokol jenuh), dan sig dilewati bila evaluate makro
+# baru saja sukses (jalur makro sudah memberi data segar).
+SIG_BASE_INTERVAL_S = 12.0
+SIG_SLOW_INTERVAL_S = 30.0
+SIG_VERY_SLOW_INTERVAL_S = 45.0
+SIG_SLOW_DURATION_S = 1.2
+SIG_VERY_SLOW_DURATION_S = 2.5
+CONSENT_RESCAN_S = 25.0
+
+
+def _sig_interval_next(current: float, duration_s: float) -> float:
+    """Interval sampling sig berikutnya dari durasi evaluate
+    sig terakhir (murni, untuk tes). Lambat -> melambat;
+    cepat -> pulih bertahap ke basis."""
+    if duration_s >= SIG_VERY_SLOW_DURATION_S:
+        return SIG_VERY_SLOW_INTERVAL_S
+    if duration_s >= SIG_SLOW_DURATION_S:
+        return max(current, SIG_SLOW_INTERVAL_S)
+    if current > SIG_BASE_INTERVAL_S:
+        return max(SIG_BASE_INTERVAL_S,
+                   current - (current - SIG_BASE_INTERVAL_S) / 2)
+    return SIG_BASE_INTERVAL_S
+
+
+def _consent_scan_due(now: float, last_scan: float,
+                      url: str, last_url: str) -> bool:
+    """Pindai consent hanya bila URL berubah sejak pindai
+    terakhir (banner consent muncul saat navigasi) atau
+    sudah CONSENT_RESCAN_S sejak pindai terakhir."""
+    if url != last_url:
+        return True
+    return (now - last_scan) >= CONSENT_RESCAN_S
+
+
+def _escalation_wait(stage: int) -> float:
+    """Jeda sesudah tahap eskalasi `stage` sebelum tahap
+    berikutnya (murni, untuk tes)."""
+    if stage <= 1:
+        return ESCALATE_STAGE1_WAIT_S
+    return ESCALATE_STAGE2_WAIT_S
 
 # --- v8 (9 Des 2026, audit 3 isu PC): batas keras fase gerbang ---
 # Satu cek Pixelscan maks 60 dtk; seluruh fase gerbang per profile
@@ -3171,6 +3239,16 @@ class UivDriver:
         self._progress_sig = None
         self._last_binding = time.time()
         self._last_sig_sample = 0.0
+        # Tekanan protokol (perbaikan 12 browser): interval
+        # sig adaptif, cap waktu evaluate makro sukses
+        # terakhir, URL pindai consent terakhir, dan penghitung
+        # panggilan protokol per kategori (dilaporkan per loop
+        # sebagai [proto] supaya tekanan terukur, bukan ditebak).
+        self._sig_interval = SIG_BASE_INTERVAL_S
+        self._last_macro_eval_ok = 0.0
+        self._consent_url = None
+        self.proto_calls = {"sig": 0, "consent": 0, "find": 0,
+                            "evaluate": 0}
         # Eskalasi v4 (tahap 12-R3): panggilan Playwright terakhir
         # yang sedang berjalan / baru selesai — tab mana, operasi
         # apa, sejak kapan. Watchdog stuck membaca ini untuk
@@ -3253,12 +3331,26 @@ class UivDriver:
 
         URL + currentTime/duration video + judul + scrollY.
         Berubah = halaman/script benar-benar maju. Dipanggil dari
-        thread worker (binding/sleep), bukan thread watchdog."""
+        thread worker (binding/sleep), bukan thread watchdog.
+
+        Tekanan protokol (perbaikan 12 browser): interval
+        adaptif (basis 12 dtk, melambat saat evaluate sig
+        sendiri lambat) dan sig dilewati bila evaluate makro
+        baru saja sukses dalam interval ini — jalur makro
+        sudah menyentuh protokol, sig tambahan hanya antre."""
         now = time.time()
-        if not force and now - getattr(self, "_last_sig_sample", 0.0) < 4.0:
-            return
+        interval = getattr(self, "_sig_interval",
+                           SIG_BASE_INTERVAL_S)
+        if not force:
+            if now - getattr(self, "_last_sig_sample", 0.0) \
+                    < interval:
+                return
+            if now - getattr(self, "_last_macro_eval_ok", 0.0) \
+                    < interval:
+                return
         self._last_sig_sample = now
         self.note_call_start("utama", "evaluate:sig")
+        _t0 = time.time()
         try:
             sig = self.page.evaluate("""() => {
               const v = document.querySelector('video');
@@ -3269,9 +3361,17 @@ class UivDriver:
                 document.readyState].join('|');
             }""")
         except Exception:
+            self._sig_interval = _sig_interval_next(
+                interval, SIG_VERY_SLOW_DURATION_S)
             return
         finally:
             self.note_call_end()
+        self._sig_interval = _sig_interval_next(
+            interval, time.time() - _t0)
+        try:
+            self.proto_calls["sig"] += 1
+        except Exception:
+            pass
         self.note_real_progress(str(sig))
         try:
             if "youtube.com" in (self.page.url or ""):
@@ -3349,10 +3449,29 @@ class UivDriver:
                     # mengikuti script, bukan tab pertama.
                     self._adopt_new_tab()
                 if name not in ("log", "set_var", "sleep"):
+                    # Tekanan protokol: pindai consent hanya
+                    # saat URL berubah (banner muncul saat
+                    # navigasi) atau tiap CONSENT_RESCAN_S —
+                    # bukan tiap 2,5 dtk seperti sebelumnya
+                    # (puluhan panggilan locator per pindai).
                     now = time.time()
-                    if now - self._last_consent > 2.5:
+                    try:
+                        _url = self.page.url or ""
+                    except Exception:
+                        _url = ""
+                    if _consent_scan_due(
+                            now, self._last_consent, _url,
+                            getattr(self, "_consent_url", None)):
+                        _deep = _url != getattr(
+                            self, "_consent_url", None)
                         self._last_consent = now
-                        accept_all_cookies(self.page, self.log)
+                        self._consent_url = _url
+                        try:
+                            self.proto_calls["consent"] += 1
+                        except Exception:
+                            pass
+                        accept_all_cookies(self.page, self.log,
+                                           deep=_deep)
                 # Eskalasi v4: catat panggilan binding yang sedang
                 # berjalan (tab utama) supaya watchdog stuck tahu
                 # operasi apa yang menggantung.
@@ -3623,6 +3742,14 @@ class UivDriver:
                     f"{type(exc).__name__}) — kembalikan "
                     "undefined (bukan gagal run)")
                 return UNDEFINED
+        # Tekanan protokol: evaluate makro sukses = protokol
+        # baru disentuh jalur makro; sampling sig sesudah ini
+        # ditunda satu interval (lihat _sample_progress_signature).
+        self._last_macro_eval_ok = time.time()
+        try:
+            self.proto_calls["evaluate"] += 1
+        except Exception:
+            pass
         if result is None:
             return UNDEFINED
         try:
@@ -3666,6 +3793,51 @@ class UivDriver:
             "x": round(box["x"] + box["width"] / 2),
             "y": round(box["y"] + box["height"] / 2), **spec})
 
+    def _first_visible_index(self, selector: str):
+        """Indeks kecocokan pertama yang TERLIHAT, atau None.
+
+        Tekanan protokol (perbaikan 12 browser): untuk
+        selector CSS, satu evaluate menggantikan count() +
+        is_visible() per kecocokan (sampai 26 panggilan per
+        polling). Selector xpath/id/name jatuh ke pindai
+        locator lama. Tidak pernah melempar."""
+        sel = selector.strip()
+        css = None
+        if sel.startswith("css="):
+            css = sel[4:]
+        elif not sel.startswith(("xpath=", "id=", "name=")) \
+                and not sel.startswith("//"):
+            css = sel
+        if css:
+            try:
+                idx = self.page.evaluate(
+                    """(css) => {
+                      const els = document.querySelectorAll(css);
+                      for (let i = 0; i < Math.min(els.length, 25); i++) {
+                        const e = els[i];
+                        const r = e.getBoundingClientRect();
+                        const st = getComputedStyle(e);
+                        if (r.width > 0 && r.height > 0
+                            && st.display !== 'none'
+                            && st.visibility !== 'hidden')
+                          return i;
+                      }
+                      return -1;
+                    }""", css)
+                return int(idx) if idx is not None and int(idx) >= 0 else None
+            except Exception:
+                pass  # jatuh ke pindai locator
+        try:
+            base = self._locator(self.page, selector)
+            n = base.count()
+            for i in range(min(n, 25)):
+                self.mark_progress()
+                if base.nth(i).is_visible():
+                    return i
+        except Exception:
+            pass
+        return None
+
     def _find(self, selector: str, timeout_s: float) -> str:
         self._guard()
         if timeout_s is None or timeout_s < 0:
@@ -3681,15 +3853,16 @@ class UivDriver:
                 # (searchbox desktop tersembunyi di m.youtube) —
                 # .first buta membuat elemen terlihat tidak
                 # pernah ketemu. Pindai kecocokan dan ambil yang
-                # pertama TERLIHAT.
-                n = base.count()
-                for i in range(min(n, 25)):
-                    self.mark_progress()
-                    loc = base.nth(i)
-                    if loc.is_visible():
-                        return self._element_json(
-                            loc, {"selector": selector,
-                                  "__kind": "css"})
+                # pertama TERLIHAT (satu evaluate untuk CSS).
+                try:
+                    self.proto_calls["find"] += 1
+                except Exception:
+                    pass
+                idx = self._first_visible_index(selector)
+                if idx is not None:
+                    return self._element_json(
+                        base.nth(idx), {"selector": selector,
+                                        "__kind": "css"})
             except Exception:
                 pass
             if time.time() >= deadline:
@@ -3701,7 +3874,7 @@ class UivDriver:
             # v8: menunggu elemen bukan kemajuan dengan sendirinya;
             # kemajuan dinilai dari tanda tangan halaman.
             self.mark_progress()
-            time.sleep(0.25)
+            time.sleep(0.5)
             self._s4_pump()
             self._sample_progress_signature()
 
@@ -3727,7 +3900,7 @@ class UivDriver:
             if time.time() >= deadline:
                 return None
             self.mark_progress()
-            time.sleep(0.25)
+            time.sleep(0.5)
             self._s4_pump()
             self._sample_progress_signature()
 
@@ -5069,6 +5242,92 @@ def apply_yt_v9_fix(script: str) -> str:
     return out
 
 
+# ---------------------------------------------------------------------------
+# 2.yt v10 (perbaikan 12 browser, 11 Des 2026 malam): diagnosis
+# W03/CA tahap 12-R3 — pencarian kosong 15x + retry keyword 14x,
+# 5 putaran gagal, di EMPAT niche berbeda (Mortgage & Housing,
+# Retirement & Wealth, Marketing, Tax & Accounting). Bukan niche
+# tipis: hasil CA di bawah beban dirender lambat; jalur "layar
+# pertama tanpa scroll" memindai sebelum kartu ber-badge durasi
+# termuat, findEligibleVideos kosong, retry keyword mengulang
+# pola yang sama. Perbaikan: (1) di percobaan 5 & 10 loop pilih,
+# scroll untuk memicu lazy-load + tunggu settle (poll jumlah
+# badge durasi maks ~8 dtk) sebelum menyerah; (2) log diagnostik
+# hasil (kartu total / berdurasi / layak) sekali per pencarian
+# kosong; (3) retry keyword kedua lintas niche (undian dari
+# daftar keyword penuh) — niche yang hasilnya tipis di geo itu
+# diganti lebih cepat, aturan rotasi niche Ron tidak berubah.
+YT_V10_MARKER = "2.yt v10 settle hasil"
+_YT_V10_OLD_PICK = """  for (let attempt = 1; attempt <= 15; attempt++) {
+    const list = findEligibleVideos();"""
+_YT_V10_NEW_PICK = """  for (let attempt = 1; attempt <= 15; attempt++) {
+    // V3 runtime v10: 2.yt v10 settle hasil — hasil geo lambat
+    // (bukti W03/CA R3) dipindai sebelum kartu berdurasi termuat.
+    // Di percobaan 5 & 10: scroll memicu lazy-load lalu tunggu
+    // badge durasi muncul (poll maks ~8 dtk), catat diagnostik.
+    if (attempt === 5 || attempt === 10) {
+      humanSmoothScroll(randomInt(500, 800));
+      pause(700, 1200);
+      let __diag = '';
+      for (let __poll = 0; __poll < 10; __poll++) {
+        __diag = uiv.evaluate('const cards=document.querySelectorAll("ytd-video-renderer, ytd-rich-item-renderer, yt-lockup-view-model, ytm-video-with-context-renderer, ytm-rich-item-renderer"); let berdurasi=0; cards.forEach(function(c){ if(c.querySelector("ytd-thumbnail-overlay-time-status-renderer, .ytBadgeShapeText, .badge-shape-wiz__text, .ytm-badge")) berdurasi++; }); return JSON.stringify({kartu: cards.length, berdurasi: berdurasi});') || '';
+        let __d = null; try { __d = JSON.parse(__diag || 'null'); } catch (e) { __d = null; }
+        if (__d && __d.berdurasi > 0) break;
+        pause(600, 900);
+      }
+      let __d2 = null; try { __d2 = JSON.parse(__diag || 'null'); } catch (e) { __d2 = null; }
+      uiv.log('2.yt v10: settle hasil (percobaan ' + attempt + '): ' + (__d2 ? (__d2.kartu + ' kartu, ' + __d2.berdurasi + ' berdurasi') : 'diagnostik tidak terbaca') + '.', 'blue');
+    }
+    const list = findEligibleVideos();"""
+_YT_V10_OLD_NOVIDEO = """  if (!video) {
+    // V3 runtime v9: tidak ada video layak -> keyword lain dulu.
+    if (__ytRetries < 2) { __ytRetries++; uiv.log('2.yt v9: tidak ada video layak, coba keyword lain (retry ' + __ytRetries + '/2).', 'orange'); videoIndex--; continue; }
+    throw new Error('Tidak menemukan video pada hasil pencarian.');
+  }"""
+_YT_V10_NEW_NOVIDEO = """  if (!video) {
+    // V3 runtime v9: tidak ada video layak -> keyword lain dulu.
+    // V3 runtime v10: retry kedua lintas niche — hasil niche ini
+    // tipis di geo sekarang, undi keyword dari daftar penuh.
+    if (__ytRetries < 2) { __ytRetries++; if (__ytRetries >= 2) { __ytCrossNiche = true; uiv.log('2.yt v10: retry lintas niche — keyword berikutnya dari daftar penuh.', 'orange'); } uiv.log('2.yt v9: tidak ada video layak, coba keyword lain (retry ' + __ytRetries + '/2).', 'orange'); videoIndex--; continue; }
+    throw new Error('Tidak menemukan video pada hasil pencarian.');
+  }"""
+# Jangkar sumber keyword hasil rotasi (teks JS persis sesudah
+# apply_keyword_rotation):
+_YT_V10_OLD_KWSRC = ("    const __src = (__V3_KEYWORD_POOL && "
+                     "__V3_KEYWORD_POOL.length) ? __V3_KEYWORD_POOL : keywords;")
+_YT_V10_NEW_KWSRC = ("    const __src = (typeof __ytCrossNiche !== 'undefined' && __ytCrossNiche) "
+                     "? keywords : ((__V3_KEYWORD_POOL && "
+                     "__V3_KEYWORD_POOL.length) ? __V3_KEYWORD_POOL : keywords); // v10 lintas niche")
+_YT_V10_OLD_RESET = "  __ytRetries = 0;"
+_YT_V10_NEW_RESET = "  __ytRetries = 0;\n  __ytCrossNiche = false; // V3 runtime v10: video ketemu, kembali ke pool niche"
+_YT_V10_OLD_DECL = "let __ytRetries = 0; // V3 runtime v9: retry "
+_YT_V10_NEW_DECL = "let __ytRetries = 0; let __ytCrossNiche = false; // V3 runtime v9: retry "
+
+
+def apply_yt_v10_fix(script: str) -> str:
+    """2.yt v10: settle hasil + retry lintas niche (runtime).
+
+    Berjalan sesudah apply_yt_v9_fix + apply_keyword_rotation.
+    Semua-atau-tidak seperti v9: satu jangkar tidak unik ->
+    naskah utuh dikembalikan."""
+    if YT_V10_MARKER in script:
+        return script
+    pairs = (
+        (_YT_V10_OLD_PICK, _YT_V10_NEW_PICK),
+        (_YT_V10_OLD_NOVIDEO, _YT_V10_NEW_NOVIDEO),
+        (_YT_V10_OLD_KWSRC, _YT_V10_NEW_KWSRC),
+        (_YT_V10_OLD_RESET, _YT_V10_NEW_RESET),
+        (_YT_V10_OLD_DECL, _YT_V10_NEW_DECL),
+    )
+    for old, _new in pairs:
+        if script.count(old) != 1:
+            return script
+    out = script
+    for old, new in pairs:
+        out = out.replace(old, new, 1)
+    return out
+
+
 
 CLICK_CONSENT_MARKER = "penjaga wadah consent 3.click (v8)"
 _CLICK_CONSENT_OLD = """    const allCandidates = Array.from(document.querySelectorAll('button, a[role=\\"button\\"], [role=\\"button\\"], input[type=\\"button\\"], input[type=\\"submit\\"]')).filter(isVisible);
@@ -5453,7 +5712,7 @@ def load_script(data_dir: Path, filename: str, depth: int = 0,
     # skip 3.click (IKLAN-MACET-RESUME); no-op bila jangkar
     # v9 tidak unik.
     combined = apply_ad_stall_fix(apply_click_v9_fix(apply_click_tab_fix(apply_click_consent_fix(
-        apply_agre_v9_fix(apply_agre_consent_fix(apply_yt_v9_fix(apply_mobile_yt_fix(
+        apply_agre_v9_fix(apply_agre_consent_fix(apply_yt_v10_fix(apply_yt_v9_fix(apply_mobile_yt_fix(
         apply_playback_resume_fix(
         apply_agre_jitter(
         apply_ad_marker_seek(
@@ -5465,7 +5724,7 @@ def load_script(data_dir: Path, filename: str, depth: int = 0,
                             apply_ad_lure(
                                 apply_adclick_boost(
                                     apply_watch_fraction(
-                                        "".join(out_lines)))))))))))))))))))))))
+                                        "".join(out_lines))))))))))))))))))))))))
     # Ron 2026-12-05 (§22 / Script 4 mode volume): tanpa flag,
     # apply_refer_links memakai mode normal 1-3 link; dengan flag
     # --script4-volume, picking volume 10-15 + dwell berlapis +
@@ -5549,14 +5808,20 @@ _JS_CONSENT = r"""([strong, weak, bad]) => {
 }"""
 
 
-def accept_all_cookies(page, log=None) -> str:
+def accept_all_cookies(page, log=None, deep=True) -> str:
     """Klik tombol TERIMA SEMUA COOKIE di halaman (termasuk iframe
     & shadow DOM & CMP populer seperti OneTrust/Cookiebot).
     Label kuat ('Accept all', 'Terima semua', ...) diklik di mana
     pun; label umum ('Accept', 'Setuju') hanya di dalam wadah
     consent agar tidak salah klik tombol lain. Tombol
     tolak/pengaturan tidak pernah diklik. Mengembalikan label yang
-    diklik, '' bila tidak ada. Tidak pernah melempar."""
+    diklik, '' bila tidak ada. Tidak pernah melempar.
+
+    Tekanan protokol (perbaikan 12 browser): satu evaluate
+    frame utama dulu (1 panggilan) — pindai locator per
+    selector (count+is_visible tiap selector) hanya bila
+    deep=True (URL baru berubah / pemanggil eksplisit).
+    Pindai ulang berkala tanpa navigasi cukup evaluate."""
     def click_result(label: str) -> str:
         if label and log is not None:
             try:
@@ -5566,6 +5831,18 @@ def accept_all_cookies(page, log=None) -> str:
                 pass
         return label or ""
 
+    # Jalur murah dulu: satu evaluate di frame utama.
+    try:
+        got = page.evaluate(
+            _JS_CONSENT,
+            [list(_CONSENT_STRONG), list(_CONSENT_WEAK),
+             list(_CONSENT_BAD)])
+        if got:
+            return click_result(str(got))
+    except Exception:
+        pass
+    if not deep:
+        return ""
     try:
         for sel in _CONSENT_SELECTORS:
             try:
@@ -5577,9 +5854,9 @@ def accept_all_cookies(page, log=None) -> str:
                 continue
     except Exception:
         pass
-    targets = [page]
+    targets = []
     try:
-        targets += list(page.frames[1:])
+        targets = list(page.frames[1:])
     except Exception:
         pass
     for tgt in targets:
@@ -5651,7 +5928,12 @@ LAUNCH_MAX_ATTEMPTS = 3
 # lebih sepi. Tanpa env gerbang (run VM tunggal) perilaku
 # lama utuh.
 LAUNCH_TIMEOUT_MS = 90_000
-LAUNCH_GATE_MAX_DEFAULT = 2
+# Perbaikan 12 browser: gerbang 3 bersamaan (dari 2) —
+# gerbang 2 di R3 membuat antrean panjang (33x gerbang
+# terpicu) sementara launch bersih hanya 22-26 dtk; 3
+# bersamaan + stagger harness 4 mnt menjaga slot akhir
+# tidak masuk serentak ke kontensi puncak.
+LAUNCH_GATE_MAX_DEFAULT = 3
 LAUNCH_GATE_STALE_S = 240     # token lebih tua dari ini boleh dicuri
 LAUNCH_GATE_MAX_WAIT_S = 900  # sesudah ini jalan tanpa gerbang
 
@@ -5928,7 +6210,11 @@ def launch_camoufox_with_retry(cam_kwargs, profile_dir, log,
                 "— bersihkan proses yatim lalu coba lagi.")
             _kill_orphan_profile_processes(profile_dir, log)
             _clear_stale_profile_locks(profile_dir)
-            sleep_fn(rng.uniform(5, 12))
+            # Retry launch di bawah beban: jeda lebih panjang
+            # pada percobaan berikutnya supaya retry tidak
+            # langsung menabrak kontensi yang sama.
+            sleep_fn(rng.uniform(5, 12) if failures <= 1
+                     else rng.uniform(20, 40))
 
 
 def _keeper_pages(driver: UivDriver) -> list:
@@ -5951,10 +6237,14 @@ def _keeper_pages(driver: UivDriver) -> list:
     return keepers
 
 
-# Jeda antar tahap eskalasi v4 (detik). Tahap 12: satu-satunya
-# pelepasan lewat tutup-tab terjadi 13 dtk sesudah penutupan;
-# 25 dtk cukup untuk melihat worker lepas tanpa membakar menit.
-ESCALATE_STAGE_S = 25
+# Jeda antar tahap eskalasi (detik) — diperpanjang pada
+# perbaikan tekanan 12 browser: jeda sesudah tahap 1 =
+# ESCALATE_STAGE1_WAIT_S (90 dtk), sesudah tahap 2 =
+# ESCALATE_STAGE2_WAIT_S (150 dtk) sebelum bunuh proses.
+# R3 membuktikan 25 dtk terlalu pendek: panggilan protokol
+# di bawah beban lepas sendiri 60-180 dtk, dan membunuh
+# proses mengubah hang yang akan pulih jadi kematian sesi.
+ESCALATE_STAGE_S = ESCALATE_STAGE1_WAIT_S
 
 
 def _format_stuck_diag(diag: dict) -> str:
@@ -6091,6 +6381,8 @@ def stuck_watchdog(driver: UivDriver, threshold_s: float,
     stage = 0               # tahap eskalasi v4 terakhir dijalankan
     stage_at = None         # kapan tahap itu dijalankan
     diag = None             # diagnosis saat flag (tab/op panggilan)
+    grace_until = 0.0       # grace hang panggilan lambat/sig
+    grace_logged = False
     while not driver.abort.is_set():
         time.sleep(10)
         try:
@@ -6099,12 +6391,16 @@ def stuck_watchdog(driver: UivDriver, threshold_s: float,
                 stage = 0
                 stage_at = None
                 diag = None
+                grace_until = 0.0
+                grace_logged = False
                 continue
             if not driver.stuck_requested:
                 flagged_at = None
                 stage = 0
                 stage_at = None
                 diag = None
+                grace_until = 0.0
+                grace_logged = False
                 age = time.time() - driver.last_progress
                 if age >= threshold_s:
                     driver.stuck_requested = True
@@ -6136,12 +6432,38 @@ def stuck_watchdog(driver: UivDriver, threshold_s: float,
                 stage = 0
                 stage_at = None
                 diag = None
+                grace_until = 0.0
+                grace_logged = False
                 driver.log(
                     "  [stuck] kemajuan terdeteksi lagi — "
                     "pemulihan dibatalkan, script lanjut.")
                 continue
+            # Grace panggilan lambat (perbaikan 12 browser):
+            # hang pada evaluate:sig = protokol sibuk oleh
+            # panggilan kita sendiri — tunggu SIG_HANG_GRACE_S
+            # tanpa tutup tab. Panggilan level window lain
+            # (resize/goto) dapat tambahan
+            # ESCALATE_SLOW_OP_GRACE_S: di bawah beban mereka
+            # sering kembali sendiri dalam 60-180 dtk.
+            if stage == 0 and flagged_at and diag is not None \
+                    and diag.get("in_flight") \
+                    and diag.get("op") in ESCALATE_SLOW_OPS:
+                _grace = (SIG_HANG_GRACE_S
+                          if diag.get("op") == "evaluate:sig"
+                          else ESCALATE_SLOW_OP_GRACE_S)
+                grace_until = max(
+                    grace_until, flagged_at + escalate_s + _grace)
+                if not grace_logged:
+                    grace_logged = True
+                    driver.log(
+                        "  [stuck] panggilan lambat "
+                        f"({diag.get('op')}) — grace "
+                        f"{_grace:.0f} dtk sebelum eskalasi; "
+                        "panggilan protokol di bawah beban "
+                        "sering lepas sendiri.")
             if stage == 0 and flagged_at \
-                    and time.time() - flagged_at >= escalate_s:
+                    and time.time() - flagged_at >= escalate_s \
+                    and time.time() >= grace_until:
                 stage = 1
                 stage_at = time.time()
                 driver.log(
@@ -6151,7 +6473,7 @@ def stuck_watchdog(driver: UivDriver, threshold_s: float,
                     "pemiliknya.")
                 _escalate_stuck(driver, stage=1, diag=diag)
             elif 1 <= stage < 3 and stage_at \
-                    and time.time() - stage_at >= ESCALATE_STAGE_S:
+                    and time.time() - stage_at >= _escalation_wait(stage):
                 # Tahap berikutnya v4: S4 -> tutup tab S4 saja;
                 # utama level window -> bunuh proses browser
                 # (tahap 12: tutup tab tidak menginterupsi
@@ -8256,6 +8578,18 @@ def run_flow(*, combined: str, sources: dict, proxy_url: str,
                         putus = "abort"
                     break
             driver.loop_active = False
+            # Tekanan protokol terukur per loop (perbaikan 12
+            # browser): jumlah panggilan per kategori + interval
+            # sig adaptif saat ini.
+            try:
+                _pc = driver.proto_calls
+                driver.log(
+                    f"  [proto] loop {i}: sig={_pc['sig']} "
+                    f"consent={_pc['consent']} find={_pc['find']} "
+                    f"evaluate={_pc['evaluate']} "
+                    f"interval_sig={driver._sig_interval:.0f}s")
+            except Exception:
+                pass
             if getattr(driver, "captcha_detected", False):
                 # Macro selesai tepat setelah navigasi ke halaman
                 # blokir (tanpa binding/sleep sesudahnya yang
